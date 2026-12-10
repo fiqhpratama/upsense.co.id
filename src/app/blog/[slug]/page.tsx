@@ -7,7 +7,7 @@ import Navigation from '@/components/sections/navigation';
 import Footer from '@/components/sections/footer';
 import ShareRow from '@/components/share-row';
 import { SectionTag } from '@/components/home/section-tag';
-import { getCmsBlogPost, getCmsBlogPosts } from '@/lib/cms-content';
+import { getCmsBlogPost, getCmsBlogPosts } from '@/lib/cms-insights';
 import { MiniCard } from '../BlogClient';
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -30,9 +30,9 @@ const sidebarServices = [
   { name: 'Maintenance & Support', href: '/services/cloud-devops/', icon: Wrench },
 ];
 
-export async function generateStaticParams() {
-  const posts = await getCmsBlogPosts();
-  return posts?.map(({ slug }) => ({ slug })) ?? [];
+export function generateStaticParams() {
+  // Generate and cache articles on demand, independently of CMS availability at build time.
+  return [];
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -62,7 +62,10 @@ export default async function BlogArticlePage({ params }: PageProps) {
   const post = await getCmsBlogPost(slug);
   if (!post) notFound();
 
-  const allPosts = (await getCmsBlogPosts()) ?? [];
+  const allPosts = (await getCmsBlogPosts().catch((error) => {
+    console.warn('Unable to load related articles from CMS:', error);
+    return null;
+  })) ?? [];
   const related = allPosts.filter((item) => item.slug !== post.slug).slice(0, 3);
 
   const url = articleUrl(post.slug);

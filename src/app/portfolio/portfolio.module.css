@@ -1,0 +1,16 @@
+.page > header a[aria-current='page'] {
+  font-weight: 600;
+}
+
+@media (width >= 64rem) {
+  .page > header [data-slot='button'] {
+    height: 44px;
+    padding-inline: 16px;
+  }
+}
+
+@media (width >= 80rem) {
+  .page > header nav {
+    column-gap: 32px;
+  }
+}

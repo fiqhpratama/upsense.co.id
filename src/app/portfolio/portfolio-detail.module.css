@@ -1,0 +1,70 @@
+.detail .sectionTitle {
+  font-size: clamp(32px, 4vw, 46px);
+  font-weight: 400;
+  letter-spacing: -1.45px;
+}
+
+.eyebrow {
+  color: var(--color-brand-primary);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 1.45px;
+}
+
+.detail > header img {
+  width: 105px;
+  height: 34px;
+}
+
+.detail > header a[aria-current='page'] {
+  font-weight: 600;
+}
+
+.detail > header [data-slot='button'] {
+  font-weight: 500;
+}
+
+.detail [data-contact-banner] > div {
+  gap: 16px;
+}
+
+.detail [data-contact-banner] :global(#contact-title) {
+  font-weight: 400;
+  line-height: 1.16 !important;
+  letter-spacing: -1.45px;
+}
+
+.detail [data-contact-banner] > div p:last-of-type,
+.detail [data-contact-banner] address p:last-of-type,
+.detail [data-contact-banner] a[href^='mailto:'] {
+  font-size: 14px;
+}
+
+.detail [data-contact-banner] a[href^='tel:'] {
+  font-size: 19px;
+  line-height: 1.5;
+  color: white;
+}
+
+.detail [data-contact-banner] [data-slot='button'] {
+  height: 44px;
+  padding-inline: 17px;
+}
+
+@media (width >= 64rem) {
+  .detail [data-contact-banner] {
+    min-height: 296px;
+    padding: 46px 56px;
+    column-gap: 70px;
+  }
+
+  .detail > footer {
+    padding-top: 45px;
+  }
+
+  .detail > footer > div > p {
+    margin-top: 34px;
+    padding-top: 34px;
+  }
+}

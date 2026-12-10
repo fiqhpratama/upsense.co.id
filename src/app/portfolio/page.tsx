@@ -1,113 +1,78 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
-import Navigation from '@/components/sections/navigation';
-import Footer from '@/components/sections/footer';
+import { Plus_Jakarta_Sans } from 'next/font/google';
+import { ArrowUpRight } from 'lucide-react';
+import { HomeHeader } from '@/components/home/chrome';
+import styles from '@/components/home/home.module.css';
 import PortfolioSection from '@/components/sections/portfolio';
+import { Button } from '@/components/ui/button';
 import { SITE_TITLES } from '@/lib/site-titles';
+import { renderJsonLd } from '@/lib/structured-data';
+import PortfolioFooter from './portfolio-footer';
+import layout from './portfolio.module.css';
+
+const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], display: 'swap' });
+const url = 'https://upsense.co.id/portfolio/';
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: SITE_TITLES.seo.portfolio,
   description: 'Portfolio UPSENSE untuk custom software, ERP, HRIS, warehouse system, budgeting, e-commerce, dan digital solutions perusahaan.',
-  alternates: { canonical: 'https://upsense.co.id/portfolio/' },
+  alternates: { canonical: url },
   openGraph: {
     title: SITE_TITLES.seo.portfolio,
     description: 'Lihat portfolio solusi digital dan sistem enterprise yang dibangun oleh UPSENSE.',
-    url: 'https://upsense.co.id/portfolio/',
+    url,
     type: 'website',
   },
 };
 
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Portfolio Custom Software, ERP & HRIS UPSENSE',
+  description: 'Kumpulan solusi custom software, ERP, HRIS, warehouse, budgeting, e-commerce, dan sistem digital perusahaan dari UPSENSE.',
+  url,
+  about: { '@type': 'Organization', '@id': 'https://upsense.co.id/#organization' },
+};
+
 export default function PortfolioPage() {
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
-    name: 'Portfolio Custom Software, ERP & HRIS UPSENSE',
-    description: 'Kumpulan solusi custom software, ERP, HRIS, warehouse, budgeting, e-commerce, dan sistem digital perusahaan dari UPSENSE.',
-    url: 'https://upsense.co.id/portfolio/',
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '4.8',
-      ratingCount: '1266',
-    },
-    about: { '@type': 'Organization', '@id': 'https://upsense.co.id/#organization' },
-  };
-
-  return <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-    <Navigation />
-    <main>
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-[#0b1730]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-40 -top-24 h-[640px] w-[640px] rounded-full opacity-70"
-          style={{
-            background:
-              'radial-gradient(circle at 65% 35%, rgba(125,211,252,0.28) 0%, rgba(28,58,102,0.35) 35%, rgba(10,23,48,0) 68%), radial-gradient(circle at 30% 70%, rgba(249,115,22,0.14) 0%, rgba(10,23,48,0) 55%)',
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-56 top-32 h-[420px] w-[420px] rounded-full opacity-60"
-          style={{ background: 'radial-gradient(circle at 60% 40%, rgba(125,211,252,0.2) 0%, rgba(10,23,48,0) 65%)' }}
-        />
-        <div className="container relative mx-auto px-4 pb-21 pt-32 md:px-6 md:pt-36 lg:px-12">
-          <div className="mx-auto flex max-w-[860px] flex-col items-center text-center">
-            
-            <h1 className="mt-6 font-[family-name:var(--font-display)] text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[56px]">
-              Solusi yang Kami Bangun untuk Bisnis
-            </h1>
-            <p className="mt-5 max-w-[660px] text-base leading-[1.64] text-[#8FA1BF] md:text-[16.5px]">
-              Eksplorasi sistem enterprise, workflow, warehouse, budgeting, dan platform digital yang
-              dirancang untuk menjawab kebutuhan operasional nyata.
+  return (
+    <div className={`${jakarta.className} ${styles.home} ${layout.page} [--color-brand-primary:#013e77] [--color-primary:#013e77]`}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={renderJsonLd(schema)} />
+      <HomeHeader activeHref="/portfolio/" />
+      <main id="main-content" tabIndex={-1}>
+        <section aria-labelledby="portfolio-title" className="bg-[var(--home-tint)]">
+          <div className={`${styles.container} grid justify-items-center gap-[22px] py-12 text-center lg:min-h-[438px] lg:content-center lg:pt-8 lg:pb-11`}>
+            <p className="text-[11px] leading-[1.35] font-semibold tracking-[1.45px] text-primary">UPSENSE / PORTOFOLIO</p>
+            <h1 id="portfolio-title" className="text-[clamp(44px,6vw,76px)] leading-[1.08] tracking-[-0.05em]">Studi kasus</h1>
+            <p className="max-w-[650px] text-base leading-[1.65] text-[var(--home-muted)] sm:text-lg">
+              Lihat bagaimana perusahaan menggunakan software untuk mengelola produksi, persediaan, dan proses bisnis sehari-hari.
             </p>
-            <Link
-              href="/contact/"
-              className="mt-8 inline-flex items-center gap-2 bg-[#F97316] px-6 py-[15px] text-[15px] font-semibold text-white transition-colors hover:bg-[#ea6c0c]"
-            >
-              Diskusikan Sistem Anda
-              <ArrowRight className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
-            </Link>
+            <Button asChild className="h-[50px] rounded-[8px] px-6 text-sm font-semibold">
+              <a href="#portofolio">Jelajahi Proyek</a>
+            </Button>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Portfolio Grid */}
-      <PortfolioSection />
+        <PortfolioSection />
 
-      {/* CTA Section */}
-      <section className="bg-white pb-24 pt-2 md:pb-24">
-        <div className="container mx-auto px-4 md:px-6 lg:px-12">
-          <div
-            className="relative overflow-hidden rounded-[24px] px-8 py-12 md:p-16"
-            style={{ background: 'linear-gradient(225deg, #13264A 0%, #0A1E43 100%)' }}
-          >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-24 -top-32 h-[480px] w-[480px] rounded-full"
-              style={{ background: 'radial-gradient(circle, rgba(249,115,22,0.14) 0%, rgba(249,115,22,0) 70%)' }}
-            />
-            <div className="relative flex max-w-[680px] flex-col items-start">
-              <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold leading-[1.2] tracking-tight text-white md:text-[38px]">
-                Punya kebutuhan sistem atau ide yang ingin dikembangkan?
-              </h2>
-              <p className="mt-4 max-w-[560px] text-[15.5px] leading-[1.6] text-[#8FA1BF]">
-                Mulai dari kebutuhan operasional hingga implementasi, tim UPSENSE siap membantu
-                merancang solusi yang tepat.
-              </p>
-              <Link
-                href="/contact/"
-                className="mt-7 inline-flex items-center gap-2 rounded-xl bg-[#F97316] px-[26px] py-[15px] text-[15px] font-semibold text-white transition-colors hover:bg-[#ea6c0c]"
-              >
-                Hubungi UPSENSE
-                <ArrowRight className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
-              </Link>
-            </div>
+        <section id="contact" aria-labelledby="contact-title" className={`${styles.container} py-12 lg:pt-[82px] lg:pb-[74px]`}>
+          <div data-contact-banner className="grid justify-items-center gap-[18px] rounded-[20px] bg-[#102843] px-5 py-10 text-center text-[#e0e9f5] sm:px-10 lg:min-h-[322px] lg:content-center lg:px-[88px] lg:py-[47px]">
+            <p className="text-[11px] leading-[1.35] font-semibold tracking-[1.45px] text-[#c2d3e7]">MULAI DARI DISCOVERY CALL</p>
+            <h2 id="contact-title" className="!text-[clamp(32px,4vw,46px)] !leading-[1.12] !tracking-[-1.5px] !text-white">Mari Terhubung</h2>
+            <p className="max-w-[740px] text-base leading-[1.6]">
+              Hubungi tim sales kami untuk konsultasi dan diskusi proyek. Siap membangun sistem yang siap berkembang bersama bisnis Anda.
+            </p>
+            <Button asChild variant="outline" className="h-[50px] gap-1 rounded-[8px] border-white px-6 text-sm font-semibold text-primary has-[>svg]:px-6">
+              <a href="https://api.whatsapp.com/send?phone=6285217000041">
+                Chat melalui WhatsApp <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              </a>
+            </Button>
           </div>
-        </div>
-      </section>
-    </main>
-    <Footer />
-  </>;
+        </section>
+      </main>
+      <PortfolioFooter />
+    </div>
+  );
 }

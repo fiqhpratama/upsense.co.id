@@ -1,18 +1,18 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import { UPSENSE_META_DESCRIPTION } from "@/lib/site-meta";
 import { UPSENSE_META_KEYWORDS } from "@/lib/site-keywords";
 import { SITE_TITLES } from "@/lib/site-titles";
-import Navigation from '@/components/sections/navigation';
-import Footer from '@/components/sections/footer';
-
 import Hero from '@/components/home/hero';
-import ClientStrip from '@/components/home/client-strip';
+import { HomeHeader, HomeFooter, ContactBanner } from '@/components/home/chrome';
 import About from '@/components/home/about';
 import Services from '@/components/home/services';
-import Platforms from '@/components/home/platforms';
 import CaseStudies from '@/components/home/case-studies';
-import Industries from '@/components/home/industries';
-import TestimonialSection from '@/components/sections/testimonials';
+import ClientStrip from '@/components/home/client-strip';
+import Methodology from '@/components/home/methodology';
+import styles from '@/components/home/home.module.css';
+
+const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], display: 'swap' });
 
 export const metadata: Metadata = {
   title: SITE_TITLES.seo.home,
@@ -109,23 +109,22 @@ export default function Home() {
   };
 
   return (
-    <>
+    <div className={`${jakarta.className} ${styles.home}`}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <Navigation />
-      <main>
+      <HomeHeader />
+      <main id="main-content" tabIndex={-1}>
         <Hero />
+        <Services />
+        <Methodology />
+        <CaseStudies />
         <ClientStrip />
         <About />
-        <Services />
-        <Platforms />
-        <CaseStudies />
-        <TestimonialSection />
-        <Industries />
+        <ContactBanner />
       </main>
-      <Footer />
-    </>
+      <HomeFooter />
+    </div>
   );
 }

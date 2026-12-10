@@ -1,9 +1,9 @@
 import type { MetadataRoute } from 'next';
-import { getCmsBlogPosts, getCmsCaseStudies } from '@/lib/cms-content';
+import { connection } from 'next/server';
+import { getCmsCaseStudies } from '@/lib/cms-content';
+import { getCmsBlogPosts } from '@/lib/cms-insights';
 import { caseStudyPosts } from '@/data/case-study-posts';
 import { getPortfolioSlugs } from '@/lib/portfolio-content';
-
-export const revalidate = 300; // ponytail: sitemap ikut ISR, artikel CMS baru masuk dalam 5 menit tanpa rebuild
 
 const SITE_URL = process.env.SITE_URL ?? 'https://upsense.co.id';
 const BUILD_DATE = new Date(); // ponytail: tanggal build riil, bukan new Date() per-entry yang mengklaim semua halaman berubah tiap render
@@ -17,6 +17,7 @@ const staticPaths = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await connection();
   // ponytail: ?? [] — kalau CMS down, sitemap tetap berisi halaman statis
   const [cmsPosts, cmsStudies] = await Promise.all([
     getCmsBlogPosts().catch(() => null),

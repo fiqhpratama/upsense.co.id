@@ -1,0 +1,7 @@
+.detail > header a:not([href="#main-content"]),
+.detail > footer a {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
