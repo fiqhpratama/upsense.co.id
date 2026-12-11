@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowUpRight, Instagram, Linkedin, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import styles from '@/components/home/home.module.css';
+import { officeAddress, officeMapsUrl } from '@/lib/office-location';
 
 const email = 'mailto:sales@upsense.co.id';
 const columns = [
@@ -34,10 +35,7 @@ const columns = [
     links: [
       ['sales@upsense.co.id', email],
       ['+62 852 170000 41', 'tel:+6285217000041'],
-      [
-        'Wisma SMR, Jl. Yos Sudarso Kav. 89, RT.10/RW.11, Sunter Jaya, Kec. Tj. Priok, Jakarta Utara 14350',
-        'https://www.google.com/maps/search/?api=1&query=Wisma+SMR+Jl.+Yos+Sudarso+Kav.+89+Jakarta+Utara',
-      ],
+      [officeAddress, officeMapsUrl],
     ],
   },
 ];

@@ -5,6 +5,7 @@ import { ContactBanner, HomeFooter, HomeHeader } from '@/components/home/chrome'
 import styles from '@/components/home/home.module.css';
 import { UPSENSE_META_KEYWORDS } from '@/lib/site-keywords';
 import { SITE_TITLES } from '@/lib/site-titles';
+import { officeAddress, officeMapsUrl, officePostalAddress } from '@/lib/office-location';
 import { renderJsonLd } from '@/lib/structured-data';
 import ContactForm from './contact-form';
 
@@ -12,8 +13,8 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], display: 'swap' });
 const url = 'https://upsense.co.id/contact/';
 const description = 'Hubungi UPSENSE untuk konsultasi custom software, ERP, HRIS, aplikasi web dan mobile, serta transformasi digital perusahaan.';
 const whatsappUrl = 'https://api.whatsapp.com/send?phone=6285217000041';
-const mapsUrl = 'https://www.google.com/maps/search/?api=1&query=Wisma+SMR+Jl.+Yos+Sudarso+Kav.+89+Jakarta+Utara';
-const address = 'Wisma SMR, Jl. Yos Sudarso Kav. 89, Sunter Jaya, Tanjung Priok, Jakarta Utara 14350';
+const salesEmail = 'sales@upsense.co.id';
+const mapsEmbedUrl = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d255.34244938259528!2d106.89697917592873!3d-6.17288157733579!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69f50035e5ee93%3A0x4e0923ee7daf063e!2sThe%20Kensington%20Office%20Tower!5e1!3m2!1sid!2sid!4v1797011474750!5m2!1sid!2sid';
 
 export const metadata: Metadata = {
   title: SITE_TITLES.seo.contact,
@@ -38,16 +39,10 @@ const schema = {
     name: 'UPSENSE',
     description,
     image: 'https://upsense.co.id/home/logo.png',
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: 'Wisma SMR, Jl. Yos Sudarso Lt 9, Unit 904, RT.10/RW.11, Sunter Jaya, Kec. Tj. Priok',
-      addressLocality: 'Kota Jakarta Utara',
-      addressRegion: 'DKI Jakarta',
-      postalCode: '14350',
-      addressCountry: 'ID',
-    },
+    address: officePostalAddress,
+    hasMap: officeMapsUrl,
     telephone: '+62-852-1700-0041',
-    email: 'sales@upsense.co.id',
+    email: salesEmail,
     openingHoursSpecification: {
       '@type': 'OpeningHoursSpecification',
       dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
@@ -93,20 +88,27 @@ export default function ContactPage() {
               <h2 id="sales-title" className={`${styles.eyebrow} !text-[10px] !leading-[1.5] !tracking-[1.2px] !text-primary`}>
                 Hubungi Sales
               </h2>
-              <p className="text-[26px] leading-[29px] font-medium tracking-[-0.7px] text-[var(--home-heading)]">
-                +62 852 170000 41
-              </p>
-              <a href={whatsappUrl} className={actionClass}>
-                Chat melalui WhatsApp <ArrowUpRight className="size-3 shrink-0" aria-hidden="true" />
+              <a href={`mailto:${salesEmail}`} className="inline-flex min-h-11 w-fit max-w-full items-center rounded-sm text-[clamp(21px,6vw,26px)] leading-[1.15] font-medium tracking-[-0.7px] text-[var(--home-heading)] [overflow-wrap:anywhere] hover:underline focus-visible:underline">
+                {salesEmail}
               </a>
             </div>
             <div className="grid gap-2.5 border-t border-[var(--home-line)] pt-[21px]">
               <MapPin className="size-5 text-primary" aria-hidden="true" />
               <h3 className="!text-[27px] !leading-[1.16] !tracking-[-0.9px]">Kunjungi Kantor Kami</h3>
-              <address className="text-[15px] leading-[1.6] text-[var(--home-muted)] not-italic">{address}</address>
-              <a href={mapsUrl} className={actionClass}>
+              <address className="text-[15px] leading-[1.6] text-[var(--home-muted)] not-italic">{officeAddress}</address>
+              <a href={officeMapsUrl} className={actionClass}>
                 Lihat di Google Maps <ArrowUpRight className="size-3 shrink-0" aria-hidden="true" />
               </a>
+              <iframe
+                src={mapsEmbedUrl}
+                title="Lokasi kantor UPSENSE di The Kensington Office Tower"
+                width={600}
+                height={450}
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+                className="aspect-[4/3] h-auto w-full rounded-lg border-0"
+              />
             </div>
           </aside>
         </section>

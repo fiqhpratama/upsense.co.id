@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import { UPSENSE_META_DESCRIPTION } from "@/lib/site-meta";
 import { UPSENSE_META_KEYWORDS } from "@/lib/site-keywords";
 import { SITE_TITLES } from "@/lib/site-titles";
+import { officeMapsUrl, officePostalAddress } from '@/lib/office-location';
 import Hero from '@/components/home/hero';
 import { HomeHeader, HomeFooter, ContactBanner } from '@/components/home/chrome';
 import About from '@/components/home/about';
@@ -55,19 +56,8 @@ export default function Home() {
       "email": "sales@upsense.co.id",
       "availableLanguage": ["Indonesia", "English"]
     },
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "Wisma SMR, Jl. Yos Sudarso Lt 9, Unit 904, RT.10/RW.11, Sunter Jaya, Kec. Tj. Priok",
-      "addressLocality": "Jakarta Utara",
-      "addressRegion": "DKI Jakarta",
-      "postalCode": "14350",
-      "addressCountry": "ID"
-    },
-    "geo": {
-      "@type": "GeoCoordinates",
-      "latitude": -6.15005,
-      "longitude": 106.88782
-    },
+    "address": officePostalAddress,
+    "hasMap": officeMapsUrl,
     "areaServed": {
       "@type": "Country",
       "name": "Indonesia"

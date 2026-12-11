@@ -1,7 +1,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowUpRight, Menu } from 'lucide-react';
+import { ArrowUpRight, Mail, Menu, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { officeAddress, officeMapsUrl } from '@/lib/office-location';
 import styles from './home.module.css';
 
 const navigation = [
@@ -13,7 +14,7 @@ const navigation = [
   { label: 'Kontak', href: '/contact/' },
 ];
 
-const mapsUrl = 'https://www.google.com/maps/search/?api=1&query=Wisma+SMR+Jl.+Yos+Sudarso+Kav.+89+Jakarta+Utara';
+const salesWhatsApp = 'https://api.whatsapp.com/send?phone=6285217000041';
 const directory = [
   {
     title: 'Tentang',
@@ -33,7 +34,7 @@ const directory = [
   },
   {
     title: 'Lokasi',
-    links: [{ label: 'Lihat di Google Maps', href: mapsUrl }],
+    links: [{ label: 'Lihat di Google Maps', href: officeMapsUrl }],
   },
 ];
 
@@ -89,6 +90,8 @@ export function ContactBanner({
   description = 'Diskusikan kebutuhan software dan operasional bisnis Anda dengan tim kami.',
   spacing = 'py-12 lg:pt-[65px] lg:pb-[68px]',
 }: { eyebrow?: string; description?: string; spacing?: string } = {}) {
+  const salesLink = 'flex min-h-11 w-fit max-w-full items-center gap-2.5 rounded-md py-1 text-base leading-snug font-medium text-white underline-offset-4 [overflow-wrap:anywhere] hover:underline focus-visible:underline sm:text-[18px]';
+  const salesIcon = 'grid size-8 shrink-0 place-items-center rounded-md bg-white/10 text-[#c2d3e7]';
   return (
     <section id="contact" aria-labelledby="contact-title" className={`${styles.container} ${spacing}`}>
       <div data-contact-banner className="grid items-center gap-7 rounded-[20px] bg-[#102843] px-6 py-8 text-[#E0E9F5] sm:px-9 lg:grid-cols-[minmax(0,1fr)_minmax(265px,345px)] lg:gap-16 lg:px-[54px] lg:py-[43px]">
@@ -97,17 +100,27 @@ export function ContactBanner({
           <h2 id="contact-title" className="!text-white lg:!text-[46px] lg:!leading-[1.13]">Mari Terhubung</h2>
           <p>{description}</p>
           <Button asChild variant="outline" className="h-12 gap-1 rounded-[8px] border-white px-3.5 text-[13px] font-semibold text-primary has-[>svg]:px-3.5">
-            <a href="https://api.whatsapp.com/send?phone=6285217000041">
+            <a href={salesWhatsApp}>
               Chat melalui WhatsApp <ArrowUpRight className="size-3" aria-hidden="true" />
             </a>
           </Button>
         </div>
-        <address className="grid gap-2 border-t border-white/20 pt-5 not-italic lg:border-t-0 lg:border-l lg:py-[3px] lg:pl-[30px]">
-          <p className={`${styles.eyebrow} !text-[#C2D3E7]`}>Phone / Sales</p>
-          <a href="tel:+6285217000041" className={`${styles.touchLink} w-fit text-xl font-medium hover:underline`}>+62 852 170000 41</a>
-          <p className={`${styles.eyebrow} !text-[#C2D3E7]`}>Kantor Perwakilan Kami</p>
-          <p>Wisma SMR, Jl. Yos Sudarso Kav. 89, RT.10/RW.11, Sunter Jaya, Kec. Tj. Priok, Jakarta Utara 14350</p>
-          <a href="mailto:sales@upsense.co.id" className={`${styles.touchLink} w-fit text-[13px] hover:underline`}>EMAIL&nbsp; / &nbsp;sales@upsense.co.id</a>
+        <address className="grid min-w-0 gap-4 border-t border-white/20 pt-5 not-italic lg:border-t-0 lg:border-l lg:py-[3px] lg:pl-[30px]">
+          <div className="grid gap-1">
+            <p className={`${styles.eyebrow} mb-1 !text-[#C2D3E7]`}>Contact Sales</p>
+            <a href={salesWhatsApp} aria-label="WhatsApp Sales +62 852 170000 41" className={salesLink}>
+              <span className={salesIcon}><MessageCircle className="size-4" aria-hidden="true" /></span>
+              <span className="min-w-0">+62 852 170000 41</span>
+            </a>
+            <a href="mailto:sales@upsense.co.id" className={salesLink}>
+              <span className={salesIcon}><Mail className="size-4" aria-hidden="true" /></span>
+              <span className="min-w-0">sales@upsense.co.id</span>
+            </a>
+          </div>
+          <div className="grid gap-2 border-t border-white/15 pt-4">
+            <p className={`${styles.eyebrow} !text-[#C2D3E7]`}>Kantor Perwakilan Kami</p>
+            <p data-office-address className="text-sm leading-relaxed text-[#e0e9f5]">{officeAddress}</p>
+          </div>
         </address>
       </div>
     </section>

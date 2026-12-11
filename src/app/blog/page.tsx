@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
 import { connection } from 'next/server';
-import { ContactBanner, HomeFooter, HomeHeader } from '@/components/home/chrome';
+import { HomeFooter, HomeHeader } from '@/components/home/chrome';
 import styles from '@/components/home/home.module.css';
 import InsightsClient from './insights-client';
 import { getCmsBlogPosts } from '@/lib/cms-insights';
@@ -30,10 +30,6 @@ export default async function BlogPage() {
       <HomeHeader activeHref="/blog/" />
       <main id="main-content" tabIndex={-1}>
         <InsightsClient initialPosts={articles} cmsUnavailable={posts === undefined} />
-        <ContactBanner
-          eyebrow="Mulai dari Discovery Call"
-          description="Hubungi tim sales kami untuk konsultasi dan diskusi proyek. Siap membangun sistem yang siap berkembang bersama bisnis Anda."
-        />
       </main>
       <HomeFooter description="Partner transformasi digital: IT consulting dan software development berbasis di Jakarta." />
     </div>

@@ -1,45 +1,44 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import { Plus_Jakarta_Sans } from 'next/font/google';
 import { notFound } from 'next/navigation';
-import { ArrowRight, Calendar, Layers, Code, Globe, Smartphone, Database, Workflow, Rocket, Wrench, ChevronRight } from 'lucide-react';
-import Navigation from '@/components/sections/navigation';
-import Footer from '@/components/sections/footer';
-import ShareRow from '@/components/share-row';
-import { SectionTag } from '@/components/home/section-tag';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Database, Headphones, Layers, PanelsTopLeft, Rocket, Smartphone, Workflow } from 'lucide-react';
+import { HomeFooter, HomeHeader } from '@/components/home/chrome';
+import styles from '@/components/home/home.module.css';
+import { Button } from '@/components/ui/button';
 import { getCmsBlogPost, getCmsBlogPosts } from '@/lib/cms-insights';
-import { MiniCard } from '../BlogClient';
+import layout from './article.module.css';
 
 type PageProps = { params: Promise<{ slug: string }> };
 
+const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], display: 'swap' });
 const siteUrl = 'https://www.upsense.co.id';
+const articleUrl = (slug: string) => `${siteUrl}/blog/${encodeURIComponent(slug)}/`;
 const isHtml = (value: string) => /<\/?[a-z][\s\S]*>/i.test(value);
-const articleUrl = (slug: string) => `${siteUrl}/blog/${slug}/`;
 const serializeJsonLd = (value: object) => JSON.stringify(value).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+const dateFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeZone: 'Asia/Jakarta' });
 
 export const dynamicParams = true;
-export const revalidate = 60; // ponytail: ISR 1 menit; pilih /api/revalidate kalau butuh instan
+export const revalidate = 60;
 
 const sidebarServices = [
-  { name: 'Custom Software', href: '/services/layanan-customisasi-software-bisnis/', icon: Code },
-  { name: 'Website Development', href: '/services/layanan-pengembangan-website/', icon: Globe },
-  { name: 'Mobile App Development', href: '/services/layanan-pembuatan-aplikasi-mobile/', icon: Smartphone },
-  { name: 'ERP Customization (Odoo)', href: '/services/odoo-erp-customization/', icon: Database },
+  { name: 'Custom Software Development', href: '/services/layanan-customisasi-software-bisnis/', icon: Layers },
   { name: 'Workflow & Automation', href: '/services/analytic-solutions/', icon: Workflow },
+  { name: 'Website Development', href: '/services/layanan-pengembangan-website/', icon: PanelsTopLeft },
+  { name: 'ERP Customization', href: '/services/odoo-erp-customization/', icon: Database },
+  { name: 'Mobile App Development', href: '/services/layanan-pembuatan-aplikasi-mobile/', icon: Smartphone },
   { name: 'MVP Development', href: '/services/software-development/', icon: Rocket },
-  { name: 'Maintenance & Support', href: '/services/cloud-devops/', icon: Wrench },
+  { name: 'Maintenance & Support', href: '/services/cloud-devops/', icon: Headphones },
 ];
 
 export function generateStaticParams() {
-  // Generate and cache articles on demand, independently of CMS availability at build time.
   return [];
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const post = await getCmsBlogPost(slug);
+  const post = await getCmsBlogPost((await params).slug);
   if (!post) return {};
-
   const title = post.seo?.metaTitle || post.title;
   const description = post.seo?.metaDescription || post.description;
   const url = articleUrl(post.slug);
@@ -53,235 +52,158 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-function authorInitials(name: string) {
-  return name.split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? '').join('');
+function ArticleDate({ value }: { value: string }) {
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) ? <time dateTime={date.toISOString()}>{dateFormat.format(date)}</time> : null;
 }
 
 export default async function BlogArticlePage({ params }: PageProps) {
-  const { slug } = await params;
-  const post = await getCmsBlogPost(slug);
+  const post = await getCmsBlogPost((await params).slug);
   if (!post) notFound();
 
-  const allPosts = (await getCmsBlogPosts().catch((error) => {
+  const posts = await getCmsBlogPosts().catch((error) => {
     console.warn('Unable to load related articles from CMS:', error);
     return null;
-  })) ?? [];
-  const related = allPosts.filter((item) => item.slug !== post.slug).slice(0, 3);
-
+  });
+  const related = (posts ?? []).filter(item => item.slug !== post.slug).slice(0, 3);
+  const initials = post.post_by.trim().split(/\s+/).slice(0, 2).map(part => part.charAt(0).toUpperCase()).join('');
   const url = articleUrl(post.slug);
   const jsonLd = {
     '@context': 'https://schema.org', '@type': 'BlogPosting', '@id': `${url}#article`, headline: post.title,
     description: post.seo?.metaDescription || post.description, image: [post.image], datePublished: post.post_date,
     ...(post.modified_date ? { dateModified: post.modified_date } : {}),
     author: { '@type': 'Person', name: post.post_by },
-    publisher: { '@type': 'Organization', '@id': 'https://www.upsense.co.id/#organization', name: 'UPSENSE', url: siteUrl },
+    publisher: { '@type': 'Organization', '@id': `${siteUrl}/#organization`, name: 'UPSENSE', url: siteUrl },
     mainEntityOfPage: { '@type': 'WebPage', '@id': url }, url,
   };
 
-  return <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
-    <Navigation />
-    <main>
-      <article>
-        {/* Article Hero */}
-        <section className="relative overflow-hidden bg-[#0b1730]">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-40 -top-24 h-[580px] w-[580px] rounded-full opacity-70"
-            style={{
-              background:
-                'radial-gradient(circle at 65% 35%, rgba(125,211,252,0.28) 0%, rgba(28,58,102,0.35) 35%, rgba(10,23,48,0) 68%), radial-gradient(circle at 30% 70%, rgba(249,115,22,0.14) 0%, rgba(10,23,48,0) 55%)',
-            }}
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -left-56 top-24 h-[420px] w-[420px] rounded-full opacity-60"
-            style={{ background: 'radial-gradient(circle at 60% 40%, rgba(125,211,252,0.2) 0%, rgba(10,23,48,0) 65%)' }}
-          />
-          <div className="container relative mx-auto flex flex-col gap-[22px] px-4 pb-16 pt-32 md:px-6 md:pt-36 lg:px-12">
-            <h1 className="max-w-[900px] font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.14] tracking-tight text-white sm:text-4xl lg:text-[48px]">
-              {post.title}
-            </h1>
-            <p className="max-w-[760px] text-base leading-[1.66] text-[#8FA1BF] md:text-[16.5px]">
-              {post.description}
-            </p>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-2.5">
-              <span className="flex items-center gap-2.5">
-                <span className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-[#F97316] text-xs font-bold text-white" aria-hidden="true">
-                  {authorInitials(post.post_by)}
-                </span>
-                <span className="text-[13.5px] font-semibold text-white">{post.post_by}</span>
-              </span>
-              <span className="flex items-center gap-[7px] font-mono text-[11.5px] text-[#DCE4F2]">
-                <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                {new Date(post.post_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
-              </span>
+  return (
+    <div className={`${jakarta.className} ${styles.home} [--color-brand-primary:#013e77] [--color-primary:#013e77] [&>footer>div>p]:mt-7 [&>footer>div>p]:pt-7`}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
+      <HomeHeader activeHref="/blog/" />
+      <main id="main-content" tabIndex={-1}>
+        <article aria-labelledby="article-title">
+          <header className="bg-[#102843]">
+            <div className={`${styles.container} grid gap-6 pt-6 pb-10 lg:gap-[31px] lg:pt-[31px] lg:pb-[55px]`}>
+              <nav aria-label="Kembali ke Insights" className="border-b border-white/20 pb-3 lg:pb-[15px]">
+                <Button asChild variant="outline" className="min-h-11 min-w-[116px] rounded-[7px] border-[#a9bccf] bg-[#f0f5fa] text-[13px] font-semibold text-primary lg:min-h-0 lg:h-10">
+                  <Link href="/blog/" className="focus-visible:!outline-white"><ArrowLeft className="size-4" aria-hidden="true" /> Kembali</Link>
+                </Button>
+              </nav>
+              <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_39.61%] lg:gap-[clamp(30px,3.82vw,55px)]">
+                <div className="grid min-w-0 gap-6">
+                  <div className="grid gap-[17px]">
+                    <h1 id="article-title" className="text-[clamp(32px,4.3vw,47px)] leading-[1.13] tracking-[-0.038em] !text-white [overflow-wrap:anywhere]">{post.title}</h1>
+                    <p className="text-[15px] leading-[1.66] text-[#dce8f4]">{post.description}</p>
+                  </div>
+                  <div className="flex items-center gap-[11px]">
+                    <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-[#dfebf6] text-[11px] font-semibold text-primary">{initials}</span>
+                    <div className="grid gap-px text-[11px] leading-[1.5] text-[#b5cce3]">
+                      <p className="text-[13px] font-semibold text-white">{post.post_by}</p>
+                      <ArticleDate value={post.post_date} />
+                    </div>
+                  </div>
+                </div>
+                {post.image && <Image src={post.image} alt="" width={488} height={335} sizes="(min-width: 1440px) 488px, (min-width: 1024px) 34vw, 86vw" priority className="aspect-[488/335] w-full rounded-[11px] object-cover" />}
+              </div>
             </div>
-          </div>
-        </section>
+          </header>
 
-        {/* Hero Image */}
-        <section className="bg-white px-4 pt-2 md:px-6 lg:px-12">
-          <div className="container mx-auto">
-            <div className="relative h-[240px] overflow-hidden rounded-[20px] sm:h-[340px] lg:h-[480px]">
-              <Image
-                src={post.image}
-                alt={post.title}
-                fill
-                priority
-                sizes="(min-width: 1024px) 1312px, 100vw"
-                className="object-cover"
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* Article Body */}
-        <section className="bg-white pb-[88px] pt-16">
-          <div className="container mx-auto grid gap-14 px-4 md:px-6 lg:grid-cols-[minmax(0,1fr)_476px] lg:px-12">
-            {/* Article Column */}
-            <div className="max-w-[780px]">
+          <div className={`${styles.container} grid items-start gap-8 py-10 lg:grid-cols-[21.59%_minmax(0,1fr)] lg:gap-[clamp(32px,4.65vw,67px)] lg:pt-[53px] lg:pb-[65px]`}>
+            <div className="grid min-w-0 max-w-[760px] gap-[25px] lg:col-start-2 lg:row-start-1">
               {isHtml(post.content) ? (
-                <div className="article-content" dangerouslySetInnerHTML={{ __html: post.content }} />
+                <div className={layout.prose} dangerouslySetInnerHTML={{ __html: post.content }} />
               ) : (
-                <p className="text-[15.5px] leading-[1.7] text-[#334155]">{post.content}</p>
+                <div className={layout.prose}><p className="whitespace-pre-line">{post.content}</p></div>
               )}
-
-              {/* Tags Row */}
-              {post.tags?.length ? (
-                <div className="mt-10 flex flex-wrap items-center gap-2.5 border-t border-[#E4E9F2] pt-4">
-                  <span className="font-mono text-[10.5px] tracking-[0.08em] text-[#56637A]">TOPIK:</span>
-                  {post.tags.map((tag) => (
-                    <span key={tag} className="rounded-full border border-[#E4E9F2] bg-[#F6F8FB] px-[13px] py-[7px] text-xs text-[#56637A]">
-                      {tag}
-                    </span>
-                  ))}
+              {!!post.tags?.length && (
+                <div className="flex flex-wrap items-center gap-2 border-t border-[var(--home-line)] pt-4">
+                  <span className="text-[10px] font-medium tracking-[0.7px] text-[var(--home-muted)]">TOPIK:</span>
+                  <ul aria-label="Topik artikel" className="flex flex-wrap gap-[7px]">
+                    {post.tags.map(tag => <li key={tag} className="rounded-full border border-[var(--home-line)] bg-[var(--home-tint)] px-[11px] py-[7px] text-[11px] text-primary [overflow-wrap:anywhere]">{tag}</li>)}
+                  </ul>
                 </div>
-              ) : null}
-
-              {/* Author Card (API) */}
-              <div className="mt-8 flex items-start gap-4 rounded-2xl border border-[#E4E9F2] bg-white px-6 py-[22px]">
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#0A1E43] text-lg font-bold text-white" aria-hidden="true">
-                  {authorInitials(post.post_by)}
-                </span>
-                <div>
-                  <span className="font-mono text-[9.5px] tracking-[0.08em] text-[#F97316]">DITULIS OLEH</span>
-                  <p className="mt-1 font-[family-name:var(--font-display)] text-[17px] font-bold text-[#0C1425]">{post.post_by}</p>
-                  <p className="mt-1.5 text-[12.5px] leading-[1.55] text-[#56637A]">
-                    Tim UPSENSE — menulis tentang software custom, ERP, dan transformasi digital untuk bisnis.
-                  </p>
+              )}
+              <div className="flex min-w-0 items-start gap-[15px] rounded-[14px] border border-[var(--home-line)] px-4 py-[21px] sm:px-[22px]">
+                <span aria-hidden="true" className="grid size-[54px] shrink-0 place-items-center rounded-full bg-[#102843] text-[17px] font-semibold text-white">{initials}</span>
+                <div className="min-w-0 space-y-1 [overflow-wrap:anywhere]">
+                  <p className={`${styles.eyebrow} !tracking-[1px]`}>Ditulis oleh</p>
+                  <p className="text-[17px] font-semibold text-[var(--home-heading)]">{post.post_by}</p>
+                  <p className="text-[13px] leading-[1.6] text-[var(--home-muted)]">Tim UPSENSE — menulis tentang software custom, ERP, dan transformasi digital untuk bisnis.</p>
                 </div>
-              </div>
-
-              {/* Post Content CTA (Template) */}
-              <div className="mt-8 flex flex-col gap-3.5 rounded-2xl border border-[#F97316]/25 bg-[#FFF4EB] p-[30px]">
-                <h2 className="font-[family-name:var(--font-display)] text-[22px] font-bold tracking-tight text-[#0C1425]">
-                  Butuh solusi digital untuk bisnis Anda?
-                </h2>
-                <p className="text-[13.5px] leading-[1.65] text-[#56637A]">
-                  Diskusikan kebutuhan sistem, proses, atau transformasi digital bersama tim UPSENSE.
-                  Konsultasi awal gratis, tanpa komitmen.
-                </p>
-                <Link
-                  href="/contact/"
-                  className="inline-flex w-fit items-center gap-2 rounded-[10px] bg-[#0A1E43] px-5 py-[13px] text-[13.5px] font-semibold text-white transition-colors hover:bg-[#13264A]"
-                >
-                  Hubungi UPSENSE
-                  <ArrowRight className="h-[15px] w-[15px]" aria-hidden="true" />
-                </Link>
               </div>
             </div>
 
-            {/* Sidebar */}
-            <aside className="flex flex-col gap-5 lg:sticky lg:top-28 lg:self-start">
-              {/* Layanan Kami */}
-              <div className="rounded-2xl border border-[#E4E9F2] bg-white px-[22px] pb-[22px] pt-2">
-                <div className="flex items-center gap-2 border-b border-[#E4E9F2] pb-3 pt-3.5">
-                  <Layers className="h-[15px] w-[15px] text-[#F97316]" aria-hidden="true" />
-                  <span className="font-mono text-[11px] tracking-[0.16em] text-[#0C1425]">LAYANAN KAMI</span>
-                </div>
-                <div>
+            <aside aria-labelledby="article-services" className="min-w-0 rounded-[13px] border border-[var(--home-line)] lg:col-start-1 lg:row-start-1">
+              <Image src="/insights/service-directory.webp" alt="" width={266} height={151} sizes="(min-width: 1440px) 266px, (min-width: 1024px) 19vw, 90vw" className="aspect-[266/151] w-full rounded-t-[12px] object-cover" />
+              <div className="px-[15px] pt-[17px] pb-2.5">
+                <h2 id="article-services" className="!text-[19px] !leading-[1.5] !font-semibold !tracking-[-0.35px]">Layanan UPSENSE</h2>
+                <p className="mt-[5px] mb-3 text-xs leading-[1.45] font-medium text-[var(--home-muted)] lg:text-[11px]">Dari software khusus hingga dukungan setelah rilis.</p>
+                <ul>
                   {sidebarServices.map(({ name, href, icon: Icon }) => (
-                    <Link key={name} href={href} className="group flex items-center gap-3 py-2.5">
-                      <span className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-lg bg-[#0A1E43]">
-                        <Icon className="h-3.5 w-3.5 text-white" aria-hidden="true" />
-                      </span>
-                      <span className="text-[13.5px] text-[#0C1425]">{name}</span>
-                      <span className="flex-1" />
-                      <ChevronRight className="h-3.5 w-3.5 text-[#56637A] transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                    </Link>
+                    <li key={href} className="border-t border-[#e2eaf2]">
+                      <Link href={href} className="flex min-h-11 min-w-11 items-center gap-2 rounded-sm py-2 text-sm font-medium text-[var(--home-heading)] hover:underline lg:min-h-[47px] lg:text-[11px]">
+                        <span className="grid size-7 shrink-0 place-items-center rounded bg-[#edf4fa] text-primary"><Icon className="size-[15px]" aria-hidden="true" /></span>
+                        <span className="flex-1">{name}</span>
+                        <ArrowUpRight className="size-[13px] shrink-0 text-primary" aria-hidden="true" />
+                      </Link>
+                    </li>
                   ))}
-                </div>
-                <Link href="/services/" className="flex items-center gap-[7px] border-t border-[#E4E9F2] pt-3.5 text-[12.5px] font-semibold text-[#F97316]">
-                  Lihat Semua Layanan
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-              </div>
-
-              {/* Sidebar CTA */}
-              <div
-                className="relative overflow-hidden rounded-2xl px-6 py-[26px]"
-                style={{ background: 'linear-gradient(225deg, #13264A 0%, #0A1E43 100%)' }}
-              >
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -right-16 -top-20 h-[300px] w-[300px] rounded-full opacity-70"
-                  style={{ background: 'radial-gradient(circle, rgba(249,115,22,0.14) 0%, rgba(249,115,22,0) 70%)' }}
-                />
-                <div className="relative flex flex-col gap-3.5">
-                  <h3 className="font-[family-name:var(--font-display)] text-xl font-bold tracking-tight text-white">
-                    Butuh solusi digital untuk bisnis Anda?
-                  </h3>
-                  <p className="text-[13px] leading-[1.6] text-[#8FA1BF]">
-                    Diskusikan kebutuhan sistem, proses, atau transformasi digital bersama tim UPSENSE.
-                  </p>
-                  <a
-                    href="https://api.whatsapp.com/send?phone=6285217000041"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-1 flex items-center justify-center gap-2.5 rounded-[10px] bg-[#23C55E] px-[18px] py-[13px] text-[13.5px] font-semibold text-white transition-colors hover:bg-[#1da350]"
-                  >
-                    Hubungi UPSENSE
-                    <ArrowRight className="h-[15px] w-[15px]" aria-hidden="true" />
-                  </a>
-                </div>
-              </div>
-
-              {/* Share Card */}
-              <div className="flex flex-col gap-3 rounded-2xl border border-[#E4E9F2] bg-white px-[22px] py-5">
-                <span className="font-mono text-[11px] tracking-[0.08em] text-[#56637A]">BAGIKAN ARTIKEL</span>
-                <ShareRow url={url} />
+                </ul>
               </div>
             </aside>
           </div>
+        </article>
+
+        <section aria-labelledby="article-consultation" className={`${styles.container} pb-10 lg:pb-[58px]`}>
+          <div className="grid items-center gap-5 rounded-xl bg-[#102843] px-5 py-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-[50px] lg:px-[30px] lg:py-[26px]">
+            <div className="grid gap-2">
+              <h2 id="article-consultation" className="!text-[clamp(25px,3vw,31px)] !leading-[1.2] !tracking-normal !text-white">Butuh solusi digital untuk bisnis Anda?</h2>
+              <p className="text-[15px] leading-[1.5] text-[#e0e9f5]">Diskusikan kebutuhan sistem, proses, atau transformasi digital bersama tim UPSENSE. Konsultasi awal gratis, tanpa komitmen.</p>
+            </div>
+            <Button asChild variant="outline" className="min-h-11 justify-self-start rounded-[7px] bg-white px-[15px] text-xs font-semibold text-primary">
+              <Link href="/contact/" className="focus-visible:!outline-white">Hubungi UPSENSE <ArrowUpRight className="size-4" aria-hidden="true" /></Link>
+            </Button>
+          </div>
         </section>
 
-        {/* Artikel Terkait */}
         {related.length > 0 && (
-          <section className="bg-[#F6F8FB] py-16 md:py-[72px]">
-            <div className="container mx-auto px-4 md:px-6 lg:px-12">
-              <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-                <div>
-                  <SectionTag>LANJUTKAN MEMBACA</SectionTag>
-                  <h2 className="mt-4 font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight text-[#0C1425] md:text-[32px]">
-                    Artikel Terkait
-                  </h2>
-                </div>
-                <Link href="/blog/" className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-[#F97316]">
-                  Lihat Blog
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
+          <section aria-labelledby="article-related" className="bg-[var(--home-tint)]">
+            <div className={`${styles.container} grid gap-[23px] pt-[43px] pb-[53px]`}>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 id="article-related" className="!text-[clamp(30px,4vw,38px)] !leading-[1.2] !tracking-[-0.7px]">Artikel Terkait</h2>
+                <Link href="/blog/" className="inline-flex min-h-11 min-w-11 items-center gap-1 rounded-sm text-sm font-semibold text-primary hover:underline">Lihat Blog <ArrowRight className="size-4" aria-hidden="true" /></Link>
               </div>
-              <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {related.map((item) => (
-                  <MiniCard key={item.slug} post={item} />
+              <div className="grid gap-[19px] sm:grid-cols-2 lg:grid-cols-3">
+                {related.map(item => (
+                  <article key={item.slug} className="flex min-w-0 flex-col rounded-[14px] bg-white hover:shadow-md focus-within:shadow-md motion-safe:transition-shadow lg:min-h-[396px]">
+                    {item.image && <Image src={item.image} alt="" width={398} height={160} sizes="(min-width: 1440px) 398px, (min-width: 1024px) 28vw, (min-width: 640px) 42vw, 86vw" className="aspect-[398/160] w-full rounded-t-[14px] object-cover" />}
+                    <div className="grid gap-[7px] px-[17px] pt-4 [overflow-wrap:anywhere]">
+                      <p className="text-[10px] font-medium tracking-[0.6px] text-primary"><ArticleDate value={item.post_date} /></p>
+                      <h3 className="!text-base !leading-[1.36] !font-semibold !tracking-normal">
+                        <Link
+                          href={`/blog/${encodeURIComponent(item.slug)}/`}
+                          className="inline-flex min-h-11 items-center rounded-sm decoration-1 underline-offset-4 hover:text-primary hover:underline focus-visible:text-primary focus-visible:underline sm:min-h-0"
+                        >
+                          {item.title}
+                        </Link>
+                      </h3>
+                      <p className="text-[13px] leading-[1.55] text-[var(--home-muted)]">{item.description}</p>
+                    </div>
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 px-[17px] text-[11px] font-semibold">
+                      <p className="min-w-0 text-[var(--home-heading)] [overflow-wrap:anywhere]">{item.post_by}</p>
+                      <Link href={`/blog/${encodeURIComponent(item.slug)}/`} className="inline-flex min-h-11 min-w-11 items-center gap-1 rounded-sm text-primary hover:underline">
+                        Baca artikel<span className="sr-only"> {item.title}</span><ArrowUpRight className="size-3" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </article>
                 ))}
               </div>
             </div>
           </section>
         )}
-      </article>
-    </main>
-    <Footer />
-  </>;
+      </main>
+      <HomeFooter description="Partner transformasi digital: IT consulting dan software development berbasis di Jakarta." />
+    </div>
+  );
 }

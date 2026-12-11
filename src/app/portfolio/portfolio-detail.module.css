@@ -36,15 +36,8 @@
 }
 
 .detail [data-contact-banner] > div p:last-of-type,
-.detail [data-contact-banner] address p:last-of-type,
-.detail [data-contact-banner] a[href^='mailto:'] {
+.detail [data-contact-banner] [data-office-address] {
   font-size: 14px;
-}
-
-.detail [data-contact-banner] a[href^='tel:'] {
-  font-size: 19px;
-  line-height: 1.5;
-  color: white;
 }
 
 .detail [data-contact-banner] [data-slot='button'] {

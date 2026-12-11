@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { MessageCircle, ArrowRight, Phone, Mail, MapPin, Instagram, Linkedin, Facebook } from 'lucide-react';
 import { SectionTag } from '@/components/home/section-tag';
+import { officeAddress, officeMapsUrl } from '@/lib/office-location';
 
 const contactCards = [
   {
@@ -18,8 +19,8 @@ const contactCards = [
   },
   {
     label: 'KANTOR PERWAKILAN KAMI',
-    value: 'Wisma SMR, Jl. Yos Sudarso Kav. 89, RT.10/RW.11, Sunter Jaya, Kec. Tj. Priok, Jakarta Utara 14350',
-    href: 'https://www.google.com/maps/search/?api=1&query=Wisma+SMR+Jl.+Yos+Sudarso+Kav.+89+Jakarta+Utara',
+    value: officeAddress,
+    href: officeMapsUrl,
     icon: MapPin,
   },
 ];
@@ -160,7 +161,7 @@ export default function Footer() {
             <div>
               <p className="font-mono text-[11px] tracking-[0.08em] text-[#8FA1BF]">LOKASI</p>
               <a
-                href="https://www.google.com/maps/search/?api=1&query=Wisma+SMR+Jl.+Yos+Sudarso+Kav.+89+Jakarta+Utara"
+                href={officeMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-4 inline-flex items-center gap-2 text-[13px] text-white/90 transition-colors hover:text-[#FB923C]"
